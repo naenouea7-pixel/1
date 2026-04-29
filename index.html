@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>StudyPals | Suivi des notes rigolo</title>
+  <!-- Google Fonts + Font Awesome 6 -->
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Fredoka+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #fff9f0 0%, #ffe8d4 100%);
+      color: #4a3b2c;
+      overflow-x: hidden;
+      transition: background 0.3s ease;
+    }
+
+    /* Preloader : petit livre qui danse */
+    #preloader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffefdf;
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.5s ease;
+    }
+    .loader-icon {
+      font-size: 4rem;
+      color: #f7b05e;
+      animation: bounceBook 0.8s infinite ease-in-out;
+    }
+    @keyframes bounceBook {
+      0%,100%{ transform: translateY(0) rotate(0deg); }
+      50%{ transform: translateY(-25px) rotate(10deg); }
+    }
+    .loader-text {
+      margin-top: 1rem;
+      font-weight: 600;
+      color: #e2963a;
+    }
+
+    /* Mode sombre version fun */
+    body.dark {
+      background: linear-gradient(135deg, #2d2a3e 0%, #1f1c2e 100%);
+      color: #f5e6d3;
+    }
+    body.dark .navbar,
+    body.dark .student-card,
+    body.dark .info-card,
+    body.dark .subject-table,
+    body.dark .drag-drop-zone {
+      background: rgba(55, 50, 80, 0.88);
+      backdrop-filter: blur(12px);
+      border-color: #f7b05e;
+    }
+    
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Glassmorphism navbar toute douce */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(16px);
+      background: rgba(255, 245, 235, 0.8);
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      margin-bottom: 10px;
+    }
+    .nav-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+    }
+    .logo h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      background: linear-gradient(120deg, #f9a66c, #f3c68e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .contact-email {
+      background: #fff0e0;
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      color: #d9892c;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 600;
+      color: #a06b3a;
+      background: #fff1e4;
+      padding: 6px 14px;
+      border-radius: 40px;
+      transition: 0.2s;
+    }
+    .nav-links a:hover {
+      background: #f7b05e;
+      color: white;
+      transform: scale(0.95);
+    }
+    .theme-btn {
+      background: #f3c68e;
+      border: none;
+      font-size: 1rem;
+      padding: 6px 14px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* boutons ronds joyeux */
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 60px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      border: none;
+      cursor: pointer;
+      font-family: 'Quicksand', sans-serif;
+    }
+    .btn-primary {
+      background: #f7b05e;
+      color: #4a2e1a;
+      box-shadow: 0 6px 0 #c27e3a;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 0 #c27e3a;
+    }
+    .glow-pulse {
+      animation: gentlePulse 1.8s infinite;
+    }
+    @keyframes gentlePulse {
+      0% { box-shadow: 0 6px 0 #c27e3a, 0 0 0 0 #ffcd94; }
+      70% { box-shadow: 0 6px 0 #c27e3a, 0 0 0 12px rgba(247,176,94,0); }
+      100% { box-shadow: 0 6px 0 #c27e3a, 0 0 0 0 rgba(247,176,94,0); }
+    }
+
+    /* Hero marrante */
+    .hero {
+      background: linear-gradient(135deg, #ffefdf, #ffe0c4), url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+      background-blend-mode: overlay;
+      background-size: cover;
+      border-radius: 48px;
+      margin: 20px 0 40px;
+      padding: 60px 30px;
+      text-align: center;
+    }
+    .hero-content h1 {
+      font-size: 2.8rem;
+      font-family: 'Fredoka One', cursive;
+      background: linear-gradient(135deg, #e2892c, #c75c1e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .typewriter {
+      overflow: hidden;
+      white-space: nowrap;
+      width: 0;
+      animation: typing 3s steps(30,end) forwards;
+    }
+    @keyframes typing { to { width: 100%; } }
+    .badge-group {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin: 25px 0;
+    }
+    .badge {
+      background: #fff6e8;
+      border-radius: 80px;
+      padding: 8px 18px;
+      font-weight: 600;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+
+    .section-title {
+      font-size: 2rem;
+      margin: 50px 0 25px;
+      font-weight: 700;
+      background: #fff0e0;
+      display: inline-block;
+      padding: 6px 24px;
+      border-radius: 80px;
+    }
+
+    .students-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+    }
+    .student-card, .info-card {
+      background: rgba(255, 250, 240, 0.9);
+      backdrop-filter: blur(6px);
+      border-radius: 36px;
+      padding: 22px;
+      transition: all 0.3s ease;
+      border: 2px solid #ffd7ae;
+      box-shadow: 0 15px 25px rgba(0,0,0,0.02);
+    }
+    .student-card:hover {
+      transform: rotate(1deg) scale(1.02);
+      background: #fffaf2;
+      border-color: #f7b05e;
+    }
+    .grade-status {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 40px;
+      font-weight: 700;
+    }
+    .excellent { background: #c8e6b5; color: #356a1f; }
+    .passable { background: #ffe0a3; color: #b45f1b; }
+    .difficulte { background: #ffc9b3; color: #b33f00; }
+
+    .subject-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fffaf2;
+      border-radius: 32px;
+      overflow: hidden;
+    }
+    .subject-table th, .subject-table td {
+      padding: 14px;
+      border-bottom: 2px dashed #ffd7ae;
+    }
+    .subject-table tr:hover {
+      background: #ffefdd;
+    }
+
+    .progress-bar-bg {
+      background: #ffe2c4;
+      border-radius: 30px;
+      height: 14px;
+    }
+    .progress-fill {
+      background: #f7b05e;
+      width: 0%;
+      border-radius: 30px;
+      animation: fillAnim 1s forwards;
+    }
+    @keyframes fillAnim { to { width: var(--target); } }
+
+    .drag-drop-zone {
+      border: 3px dashed #f7b05e;
+      background: #fffaf0;
+      border-radius: 36px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    input, textarea {
+      border-radius: 60px;
+      border: 2px solid #ffdaae;
+      padding: 12px 18px;
+      background: white;
+    }
+    footer {
+      background: #e9cfaf;
+      border-radius: 48px 48px 0 0;
+      margin-top: 60px;
+      padding: 35px 20px 20px;
+      color: #5e3a1f;
+    }
+    .two-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 28px;
+    }
+    @media (max-width: 800px) {
+      .typewriter { white-space: normal; width: 100%; animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="preloader">
+  <div><i class="fas fa-book-open loader-icon"></i><div class="loader-text">📖 StudyPals — préparation des notes...</div></div>
+</div>
+
+<header class="navbar">
+  <div class="container nav-flex">
+    <div class="logo"><h2><i class="fas fa-smile-wink"></i> StudyPals</h2></div>
+    <div class="contact-email"><i class="far fa-envelope"></i> hello@studypals.com</div>
+    <div class="nav-links">
+      <a href="#home">🏠 Home</a><a href="#students">🎓 Élèves</a><a href="#subjects">📚 Matières</a><a href="#stats">📊 Stats</a><a href="#contact">💌 Contact</a>
+      <button class="theme-btn" id="darkModeToggle">🌙 Mode Fun</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <!-- Hero rigolote -->
+    <section id="home">
+      <div class="hero">
+        <div class="hero-content">
+          <h1 class="typewriter">🎉 StudyPals - La note rigolote ! 🎉</h1>
+          <div class="badge-group">
+            <span class="badge">📈 Moyenne générale : 15.8/20</span>
+            <span class="badge">⏳ Prochain exam : Jeudi 18h</span>
+            <span class="badge">🍕 Récompense : pizza pour les excellents</span>
+          </div>
+          <p style="font-size:1.2rem;">Suis tes notes, deviens un champion, et révise en rigolant ! 🚀</p>
+          <div style="display: flex; gap: 15px; justify-content: center; margin-top: 28px;">
+            <button class="btn btn-primary glow-pulse"><i class="fas fa-user-plus"></i> + Élève rigolo</button>
+            <button class="btn btn-primary"><i class="fas fa-chart-line"></i> Tableau des bons points</button>
+            <button class="btn btn-primary"><i class="fas fa-file-pdf"></i> Relevé rigolo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Students section + extras avec style fun -->
+    <section id="students">
+      <h2 class="section-title"><i class="fas fa-users"></i> Nos petits génies</h2>
+      <div class="students-grid">
+        <div class="student-card"><i class="fas fa-crown fa-2x" style="color:#f7b05e;"></i><h3>Lina Superstar</h3><p>Âge: 19 | Filière: Dev Web</p><span class="grade-status excellent">💯 Moyenne: 18.2 → génie !</span><hr><i class="fas fa-history"></i> Historique: 19, 18, 17.5<br>📅 Absences: 1 seule 🥳<br>🎯 Projet: site e-commerce top</div>
+        <div class="student-card"><i class="fas fa-rocket fa-2x"></i><h3>Mehdi P'tit Lu</h3><p>Âge: 20 | Filière: Data</p><span class="grade-status passable">🌟 Moyenne: 13.5 → en progrès</span><hr>📖 notes: 12, 14, 13<br>📅 Retards: 2 , mais motivé ! <br>🧪 Rattrapage en cours</div>
+        <div class="student-card"><i class="fas fa-heart fa-2x"></i><h3>Zineb Rigolote</h3><p>Âge: 18 | Maths cool</p><span class="grade-status difficulte">💪 10.8 → peut mieux faire</span><hr>📚 soutien perso 🧸<br>🎓 Diagnostic: besoin de jeux éducatifs</div>
+      </div>
+
+      <!-- toutes les listes additionnelles en cartes joyeuses -->
+      <div class="two-columns">
+        <div class="info-card"><i class="fas fa-chalkboard-user"></i> <strong>👩‍🏫 Profs trop sympas</strong><ul><li>• Mr. Karim ❤️ Maths & blagues</li><li>• Mme Lamia 🧪 Physique expérimentale</li><li>• Dr. Youssef 💻 Code & gaming</li></ul></div>
+        <div class="info-card"><i class="fas fa-door-open"></i> <strong>🏫 Salles de classe dispo</strong><ul><li>📖 Salle Harry Potter (A12)</li><li>🎮 Labo Gaming (24 PC)</li><li>🍿 Amphi Popcorn (120 places)</li></ul></div>
+        <div class="info-card"><i class="fas fa-tasks"></i> <strong>🎯 Projets à rendre (deadline fun)</strong><ul><li>🐍 Site Django - 25 mai</li><li>🎨 Maquette Figma - 28 mai</li><li>🕹️ petit jeu JS - 30 mai</li></ul></div>
+        <div class="info-card"><i class="fas fa-calendar-week"></i> <strong>📅 Examens qui approchent</strong><ul><li>📐 Maths : 15 mai</li><li>💻 Front-end : 18 mai</li><li>📖 Anglais : 22 mai</li></ul></div>
+        <div class="info-card"><i class="fas fa-exclamation-triangle"></i> <strong>⚠️ Complications & alertes kawaii</strong><ul><li>Zineb a besoin d'une potion magique de révision 🧪</li><li>Mehdi : stressé -> groupe de soutien</li></ul></div>
+        <div class="info-card"><i class="fas fa-hospital-user"></i> <strong>🏥 Diagnostic pédagogique avant/après rattrapage</strong><ul><li>Avant : 8/20 en maths -> Après : 14/20 grâce aux jeux 🎲</li><li>Plan de travail "Licorne de révision" 🦄</li></ul></div>
+        <div class="info-card"><i class="fas fa-clock"></i> <strong>📝 Consignes de révision</strong><ul><li>Révise 30 min + pause danse 💃</li><li>Fiches mémo colorées 🎨</li><li>Planning : lundi/mardi/jeudi</li></ul></div>
+      </div>
+    </section>
+
+    <!-- Tableau des matières avec humour -->
+    <section id="subjects">
+      <h2 class="section-title"><i class="fas fa-book"></i> Matières & notes (coeff rigolo)</h2>
+      <div class="subject-table-wrapper">
+        <table class="subject-table">
+          <thead style="background:#ffe2c4;"><tr><th>📚 Matière</th><th>🎯 Coeff</th><th>📊 Note moyenne</th><th>🎉 Statut</th></tr></thead>
+          <tbody>
+            <tr><td>🧮 Maths & cookies</td><td>5</td><td>14.5</td><td><span class="grade-status passable">🍪 En progrès</span></td></tr>
+            <tr><td>⚛️ Physique magique</td><td>4</td><td>12.3</td><td><span class="grade-status passable">🌀 Intéressant</span></td></tr>
+            <tr><td>💻 Code & rigolade</td><td>6</td><td>17.8</td><td><span class="grade-status excellent">🤩 Excellent!</span></td></tr>
+            <tr><td>📖 English memes</td><td>2</td><td>15.4</td><td><span class="grade-status excellent">😂 Very good</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Statistiques joyeuses -->
+    <section id="stats">
+      <h2 class="section-title"><i class="fas fa-chart-pie"></i> Statistiques tout en douceur</h2>
+      <div class="two-columns">
+        <div class="info-card"><h3>🍩 Répartition des notes</h3><canvas id="gradesChart" width="300" height="200"></canvas></div>
+        <div class="info-card"><h3>📈 Taux de réussite par filière</h3>
+          <div class="progress-container">🎮 Dev Web: 94%<div class="progress-bar-bg"><div class="progress-fill" style="--target:94%"></div></div></div>
+          <div class="progress-container">🧮 Maths: 78%<div class="progress-bar-bg"><div class="progress-fill" style="--target:78%"></div></div></div>
+          <div class="progress-container">⚛️ Physique: 69%<div class="progress-bar-bg"><div class="progress-fill" style="--target:69%"></div></div></div>
+        </div>
+        <div class="info-card"><h3>🏆 Performance par matière</h3><div>💻 Code & fun: 17.8</div><div class="progress-bar-bg"><div class="progress-fill" style="--target:89%"></div></div><div>🧮 Maths: 14.5</div><div class="progress-bar-bg"><div class="progress-fill" style="--target:72%"></div></div></div>
+      </div>
+    </section>
+
+    <!-- Contact et Drag & Drop jovial -->
+    <section id="contact">
+      <h2 class="section-title"><i class="fas fa-envelope-open-text"></i> Envoie-nous un petit mot</h2>
+      <div class="two-columns">
+        <div class="info-card">
+          <h3><i class="fas fa-paper-plane"></i> Formulaire tout choupi</h3>
+          <form id="contactForm">
+            <div class="form-group"><input type="text" placeholder="Ton super nom" required></div>
+            <div class="form-group"><input type="email" placeholder="Email (pour te répondre)" required></div>
+            <div class="form-group"><textarea rows="3" placeholder="Message rigolo ou demande sérieuse..."></textarea></div>
+            <div class="drag-drop-zone" id="dropZone">
+              <i class="fas fa-cloud-upload-alt fa-2x"></i>
+              <p>Dépose ton devoir ici (PDF, image...)</p>
+              <input type="file" id="fileUpload" style="display:none;">
+              <span id="fileSelectedName" style="font-size:0.8rem;"></span>
+            </div>
+            <button type="submit" class="btn btn-primary glow-pulse" style="margin-top: 20px;">Envoyer avec amour 💌</button>
+          </form>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-phone-alt"></i> Support rigolo</h3>
+          <p>📞 Hotline "café&révision": +212 6XX 987 654</p>
+          <p>📧 rigolons@studypals.com</p>
+          <button class="btn btn-primary" id="alertBtn"><i class="fas fa-bell"></i> Signaler un souci (urgence biscuit)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="container footer-flex" style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+    <div><i class="fas fa-smile-wink"></i> StudyPals — La note rigolote<br><span style="font-size:12px;">Apprendre en s'amusant</span></div>
+    <div><i class="fab fa-tiktok"></i> <i class="fab fa-instagram"></i> <i class="fab fa-discord"></i></div>
+    <div>Liens rapides: <a href="#home" style="color:#b36b2a;">Accueil</a> | <a href="#students">Élèves</a> | 📚 Jeux éducatifs</div>
+  </div>
+  <div style="text-align:center; margin-top: 30px;">© 2026 StudyPals - Smart & Funny Academic Management 🧸🍪</div>
+</footer>
+
+<script>
+  window.addEventListener('load', () => {
+    const preloader = document.getElementById('preloader');
+    preloader.style.opacity = '0';
+    setTimeout(() => preloader.style.display = 'none', 500);
+    initChart();
+    document.querySelectorAll('.progress-fill').forEach(el => {
+      const target = getComputedStyle(el).getPropertyValue('--target');
+      if(target) el.style.width = target;
+    });
+  });
+
+  const toggleBtn = document.getElementById('darkModeToggle');
+  toggleBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    toggleBtn.innerHTML = document.body.classList.contains('dark') ? '☀️ Mode Joyeux' : '🌙 Mode Fun';
+  });
+
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileUpload');
+  const fileSpan = document.getElementById('fileSelectedName');
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.background = '#ffeace'; });
+  dropZone.addEventListener('dragleave', () => dropZone.style.background = '#fffaf0');
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', e => { if(e.target.files[0]) handleFile(e.target.files[0]); });
+  function handleFile(file) {
+    fileSpan.innerText = `📂 ${file.name} (${(file.size/1024).toFixed(1)} Ko) prêt !`;
+    dropZone.style.background = "#ffefd5";
+  }
+  document.getElementById('contactForm').addEventListener('submit', e => {
+    e.preventDefault();
+    alert("🎉 Youpi! On t'a répondu par carrier pigeon virtuelle 🕊️. (réponse sous 24h)");
+    e.target.reset();
+    fileSpan.innerText = '';
+  });
+  document.getElementById('alertBtn').addEventListener('click', () => alert("🚨 Un prof rigolo arrive avec des cookies pour t'aider !"));
+  let chart;
+  function initChart() {
+    const ctx = document.getElementById('gradesChart').getContext('2d');
+    if(chart) chart.destroy();
+    chart = new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels: ['💪 Super forts (>16)', '😊 En progrès (12-16)', '🧸 Besoin de câlins (<12)'], datasets: [{ data: [40, 44, 16], backgroundColor: ['#f7b05e', '#ffdd99', '#ffaa77'], borderWidth: 0 }] },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+</script>
+</body>
+</html>
